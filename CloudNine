@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HealthAI - Smart Disease Diagnosis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .chat-bubble {
+            border-radius: 1rem;
+            max-width: 80%;
+        }
+        .user-bubble {
+            border-bottom-right-radius: 0;
+            background-color: #3b82f6;
+            color: white;
+        }
+        .ai-bubble {
+            border-bottom-left-radius: 0;
+            background-color: #f3f4f6;
+        }
+        .symptom-chip {
+            transition: all 0.3s ease;
+        }
+        .symptom-chip:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .disease-card {
+            transition: all 0.3s ease;
+        }
+        .disease-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .doctor-card {
+            transition: all 0.3s ease;
+        }
+        .doctor-card:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-heartbeat text-3xl"></i>
+                <h1 class="text-2xl font-bold">HealthAI</h1>
+            </div>
+            <nav class="hidden md:flex space-x-6">
+                <a href="#" class="hover:text-blue-200 font-medium">Home</a>
+                <a href="#" class="hover:text-blue-200 font-medium">About</a>
+                <a href="#" class="hover:text-blue-200 font-medium">Doctors</a>
+                <a href="#" class="hover:text-blue-200 font-medium">Resources</a>
+            </nav>
+            <button class="md:hidden text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Symptom Input Section -->
+            <div class="lg:col-span-2 bg-white rounded-xl shadow-md p-6">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Describe Your Symptoms</h2>
+                
+                <!-- Symptom Selector -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">Common Symptoms</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Fever
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Headache
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Cough
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Fatigue
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Nausea
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Dizziness
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Joint Pain
+                        </button>
+                        <button class="symptom-chip bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium">
+                            Shortness of Breath
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Chat Interface -->
+                <div class="border rounded-lg p-4 h-96 overflow-y-auto mb-6 bg-gray-50" id="chat-container">
+                    <div class="flex flex-col space-y-3">
+                        <div class="chat-bubble ai-bubble p-4 self-start max-w-xs">
+                            <p>Hello! I'm HealthAI. Please describe your symptoms and I'll help diagnose your condition.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Input Field -->
+                <div class="flex">
+                    <input type="text" placeholder="Describe your symptoms here..." 
+                           class="flex-grow px-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <button class="bg-blue-600 text-white px-6 py-3 rounded-r-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- User Profile & Quick Actions -->
+            <div class="space-y-6">
+                <!-- Profile Card -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <div class="flex items-center space-x-4 mb-4">
+                        <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center">
+                            <i class="fas fa-user text-blue-600 text-2xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-bold text-gray-800">John Doe</h3>
+                            <p class="text-gray-600 text-sm">35 years, Male</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Blood Type:</span>
+                            <span class="font-medium">O+</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Allergies:</span>
+                            <span class="font-medium">None</span>
+                        </div>
+                        <div class="flex justify-between text-sm">
+                            <span class="text-gray-600">Chronic Conditions:</span>
+                            <span class="font-medium">None</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Actions -->
+                <div class="bg-white rounded-xl shadow-md p-6">
+                    <h3 class="font-bold text-gray-800 mb-4">Quick Actions</h3>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="bg-green-100 text-green-800 p-3 rounded-lg flex flex-col items-center">
+                            <i class="fas fa-notes-medical text-2xl mb-1"></i>
+                            <span class="text-sm">Health Records</span>
+                        </button>
+                        <button class="bg-purple-100 text-purple-800 p-3 rounded-lg flex flex-col items-center">
+                            <i class="fas fa-calendar-check text-2xl mb-1"></i>
+                            <span class="text-sm">Appointments</span>
+                        </button>
+                        <button class="bg-yellow-100 text-yellow-800 p-3 rounded-lg flex flex-col items-center">
+                            <i class="fas fa-pills text-2xl mb-1"></i>
+                            <span class="text-sm">Medications</span>
+                        </button>
+                        <button class="bg-red-100 text-red-800 p-3 rounded-lg flex flex-col items-center">
+                            <i class="fas fa-ambulance text-2xl mb-1"></i>
+                            <span class="text-sm">Emergency</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Health Tips -->
+                <div class="bg-blue-50 rounded-xl shadow-md p-6">
+                    <h3 class="font-bold text-blue-800 mb-3">Daily Health Tip</h3>
+                    <p class="text-sm text-blue-700">Drinking warm water with lemon in the morning helps detoxify your body and improves digestion.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Diagnosis Results (Hidden by default) -->
+        <div class="mt-12 hidden" id="diagnosis-results">
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <!-- Disease Info -->
+                <div class="p-6 border-b">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold text-gray-800">Probable Diagnosis: <span class="text-blue-600" id="disease-name">Influenza (Flu)</span></h2>
+                            <p class="text-gray-600 mt-2" id="disease-description">A viral infection that attacks your respiratory system — your nose, throat and lungs. Influenza is commonly called the flu, but it's not the same as stomach "flu" viruses that cause diarrhea and vomiting.</p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-800 px-4 py-2 rounded-full font-medium" id="severity-tag">
+                            Moderate
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Treatment Plan Tabs -->
+                <div class="border-b">
+                    <div class="flex overflow-x-auto">
+                        <button class="treatment-tab px-6 py-4 font-medium text-blue-600 border-b-2 border-blue-600">Home Treatment</button>
+                        <button class="treatment-tab px-6 py-4 font-medium text-gray-600">Nutrition Plan</button>
+                        <button class="treatment-tab px-6 py-4 font-medium text-gray-600">Yoga & Exercise</button>
+                        <button class="treatment-tab px-6 py-4 font-medium text-gray-600">Doctor Consultation</button>
+                    </div>
+                </div>
+                
+                <!-- Tab Content -->
+                <div class="p-6">
+                    <!-- Home Treatment Content -->
+                    <div class="treatment-content" id="home-treatment">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Home Remedies & Ayurvedic Solutions</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-yellow-50 p-5 rounded-lg">
+                                <h4 class="font-bold text-yellow-800 mb-3 flex items-center">
+                                    <i class="fas fa-mortar-pestle mr-2"></i> Ayurvedic Treatment
+                                </h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-yellow-600 mt-1 mr-2"></i>
+                                        <span>Take 1 tsp of <strong>Chyawanprash</strong> twice daily to boost immunity</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-yellow-600 mt-1 mr-2"></i>
+                                        <span>Drink <strong>Tulsi (Holy Basil)</strong> tea with ginger and honey 2-3 times a day</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-yellow-600 mt-1 mr-2"></i>
+                                        <span>Use <strong>Yashtimadhu (Mulethi)</strong> powder with warm water to soothe throat</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="bg-green-50 p-5 rounded-lg">
+                                <h4 class="font-bold text-green-800 mb-3 flex items-center">
+                                    <i class="fas fa-utensils mr-2"></i> Dadi Ma Ke Nuskhe
+                                </h4>
+                                <ul class="space-y-2 text-sm">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-600 mt-1 mr-2"></i>
+                                        <span>Steam inhalation with <strong>eucalyptus oil</strong> or <strong>ajwain</strong> seeds</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-600 mt-1 mr-2"></i>
+                                        <span>Mix <strong>turmeric powder</strong> in warm milk and drink before bed</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-600 mt-1 mr-2"></i>
+                                        <span>Apply <strong>mustard oil</strong> with garlic on chest for congestion relief</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-blue-50 p-5 rounded-lg">
+                            <h4 class="font-bold text-blue-800 mb-3">Recovery Plan</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="bg-blue-100 text-blue-800">
+                                            <th class="p-3 text-left">Day</th>
+                                            <th class="p-3 text-left">Morning</th>
+                                            <th class="p-3 text-left">Afternoon</th>
+                                            <th class="p-3 text-left">Evening</th>
+                                            <th class="p-3 text-left">Night</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-blue-200">
+                                        <tr>
+                                            <td class="p-3 font-medium">Day 1-2</td>
+                                            <td class="p-3">Tulsi tea + Chyawanprash</td>
+                                            <td class="p-3">Steam inhalation</td>
+                                            <td class="p-3">Ginger honey lemon tea</td>
+                                            <td class="p-3">Turmeric milk</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Day 3-5</td>
+                                            <td class="p-3">Tulsi tea + Chyawanprash</td>
+                                            <td class="p-3">Light khichdi</td>
+                                            <td class="p-3">Steam inhalation</td>
+                                            <td class="p-3">Turmeric milk</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Nutrition Plan Content (Hidden by default) -->
+                    <div class="treatment-content hidden" id="nutrition-plan">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Nutrition & Diet Plan</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-bold text-green-700 mb-3">Foods to Eat</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                        <span>Warm soups (vegetable, chicken)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                        <span>Khichdi with ghee</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                        <span>Fresh fruits (oranges, pomegranate)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                        <span>Herbal teas (tulsi, ginger, peppermint)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                        <span>Probiotic foods (curd, buttermilk)</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h4 class="font-bold text-red-700 mb-3">Foods to Avoid</h4>
+                                <ul class="space-y-2">
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-red-500 mt-1 mr-2"></i>
+                                        <span>Cold drinks & ice cream</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-red-500 mt-1 mr-2"></i>
+                                        <span>Fried & processed foods</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-red-500 mt-1 mr-2"></i>
+                                        <span>Dairy (except curd)</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-red-500 mt-1 mr-2"></i>
+                                        <span>Caffeine & alcohol</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fas fa-times text-red-500 mt-1 mr-2"></i>
+                                        <span>Sugary foods</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-yellow-50 p-5 rounded-lg">
+                            <h4 class="font-bold text-yellow-800 mb-3">Sample Meal Plan</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="bg-yellow-100 text-yellow-800">
+                                            <th class="p-3 text-left">Time</th>
+                                            <th class="p-3 text-left">Food</th>
+                                            <th class="p-3 text-left">Benefits</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-yellow-200">
+                                        <tr>
+                                            <td class="p-3 font-medium">Morning (7-8 AM)</td>
+                                            <td class="p-3">Tulsi-ginger tea with honey + 5 soaked almonds</td>
+                                            <td class="p-3">Boosts immunity, provides energy</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Breakfast (9-10 AM)</td>
+                                            <td class="p-3">Bowl of vegetable poha or upma with curry leaves</td>
+                                            <td class="p-3">Light, easy to digest, provides carbs</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Mid-morning (11 AM)</td>
+                                            <td class="p-3">Fresh fruit (orange/pomegranate)</td>
+                                            <td class="p-3">Vitamin C for immunity</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Lunch (1-2 PM)</td>
+                                            <td class="p-3">Moong dal khichdi with ghee + vegetable soup</td>
+                                            <td class="p-3">Complete protein, easy digestion</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Evening (4-5 PM)</td>
+                                            <td class="p-3">Herbal tea (peppermint/ginger) + handful of nuts</td>
+                                            <td class="p-3">Soothes throat, provides healthy fats</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Dinner (7-8 PM)</td>
+                                            <td class="p-3">Vegetable stew + chapati or rice</td>
+                                            <td class="p-3">Light meal for easy digestion</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Before Bed</td>
+                                            <td class="p-3">Turmeric milk with black pepper</td>
+                                            <td class="p-3">Anti-inflammatory, promotes sleep</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Yoga & Exercise Content (Hidden by default) -->
+                    <div class="treatment-content hidden" id="yoga-exercise">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Yoga & Breathing Exercises</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="bg-purple-50 p-5 rounded-lg">
+                                <h4 class="font-bold text-purple-800 mb-3">Recommended Yoga Asanas</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <h5 class="font-medium text-purple-700">1. Bhujangasana (Cobra Pose)</h5>
+                                        <p class="text-sm text-purple-600">Opens up the lungs and chest, improves breathing</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-purple-700">2. Setu Bandhasana (Bridge Pose)</h5>
+                                        <p class="text-sm text-purple-600">Strengthens respiratory muscles, improves circulation</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-purple-700">3. Matsyasana (Fish Pose)</h5>
+                                        <p class="text-sm text-purple-600">Expands chest, relieves respiratory discomfort</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-purple-700">4. Balasana (Child's Pose)</h5>
+                                        <p class="text-sm text-purple-600">Relaxes the body, reduces fatigue</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="bg-blue-50 p-5 rounded-lg">
+                                <h4 class="font-bold text-blue-800 mb-3">Pranayama (Breathing Exercises)</h4>
+                                <div class="space-y-4">
+                                    <div>
+                                        <h5 class="font-medium text-blue-700">1. Anulom Vilom (Alternate Nostril Breathing)</h5>
+                                        <p class="text-sm text-blue-600">5 minutes daily - Clears nasal passages, improves lung capacity</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-blue-700">2. Kapalbhati (Skull Shining Breath)</h5>
+                                        <p class="text-sm text-blue-600">3 rounds of 30 strokes - Cleanses respiratory system</p>
+                                    </div>
+                                    <div>
+                                        <h5 class="font-medium text-blue-700">3. Bhramari (Bee Breath)</h5>
+                                        <p class="text-sm text-blue-600">5-7 repetitions - Soothes throat, reduces irritation</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-green-50 p-5 rounded-lg">
+                            <h4 class="font-bold text-green-800 mb-3">7-Day Recovery Yoga Plan</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr class="bg-green-100 text-green-800">
+                                            <th class="p-3 text-left">Day</th>
+                                            <th class="p-3 text-left">Morning (15-20 min)</th>
+                                            <th class="p-3 text-left">Evening (10-15 min)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-green-200">
+                                        <tr>
+                                            <td class="p-3 font-medium">Day 1-2</td>
+                                            <td class="p-3">Deep breathing + Bhramari</td>
+                                            <td class="p-3">Balasana + guided relaxation</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Day 3-4</td>
+                                            <td class="p-3">Anulom Vilom + Bhujangasana</td>
+                                            <td class="p-3">Balasana + Bhramari</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="p-3 font-medium">Day 5-7</td>
+                                            <td class="p-3">Anulom Vilom + Kapalbhati (light) + Setu Bandhasana</td>
+                                            <td class="p-3">Matsyasana + guided relaxation</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="mt-4 text-sm text-green-700">
+                                <p><strong>Note:</strong> Practice on empty stomach. Stop if you feel dizzy. Increase duration gradually.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Doctor Consultation Content (Hidden by default) -->
+                    <div class="treatment-content hidden" id="doctor-consultation">
+                        <h3 class="text-xl font-bold text-gray-800 mb-4">Recommended Specialists</h3>
+                        <div class="mb-6 bg-red-50 p-4 rounded-lg flex items-start">
+                            <i class="fas fa-exclamation-circle text-red-500 text-2xl mr-3 mt-1"></i>
+                            <div>
+                                <h4 class="font-bold text-red-700 mb-1">Medical Advice</h4>
+                                <p class="text-sm text-red-600">Based on your symptoms' severity, we recommend consulting a healthcare professional for proper diagnosis and treatment.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- Doctor Card 1 -->
+                            <div class="doctor-card bg-white border rounded-lg overflow-hidden shadow-sm">
+                                <div class="md:flex">
+                                    <div class="md:w-1/4 bg-blue-50 p-4 flex flex-col items-center justify-center">
+                                        <div class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                                            <i class="fas fa-user-md text-blue-600 text-2xl"></i>
+                                        </div>
+                                        <h4 class="font-bold text-center">Dr. Rajesh Verma</h4>
+                                        <p class="text-sm text-blue-600 text-center">General Physician</p>
+                                    </div>
+                                    <div class="md:w-3/4 p-4">
+                                        <div class="flex flex-wrap justify-between mb-3">
+                                            <div class="flex items-center text-sm text-gray-600 mr-4 mb-2">
+                                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                                <span>4.8 (126 reviews)</span>
+                                            </div>
+                                            <div class="flex items-center text-sm text-gray-600 mr-4 mb-2">
+                                                <i class="fas fa-rupee-sign mr-1"></i>
+                                                <span>500 Consultation Fee</span>
+                                            </div>
+                                            <div class="flex items-center text-sm text-gray-600 mb-2">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                <span>10+ years experience</span>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-700 mb-4">Specializes in respiratory infections, viral fevers, and general medicine. Known for holistic approach combining modern and traditional medicine.</p>
+                                        <div class="flex flex-wrap gap-3">
+                                            <div class="flex items-center text-sm bg-green-50 text-green-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-map-marker-alt mr-1"></i>
+                                                <span>2.5 km away</span>
+                                            </div>
+                                            <div class="flex items-center text-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-phone-alt mr-1"></i>
+                                                <span>9876543210</span>
+                                            </div>
+                                            <div class="flex items-center text-sm bg-purple-50 text-purple-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-calendar-alt mr-1"></i>
+                                                <span>Mon-Sat: 9AM-6PM</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border-t px-4 py-3 bg-gray-50 flex justify-end">
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 mr-3">
+                                        <i class="fas fa-calendar-check mr-1"></i> Book Appointment
+                                    </button>
+                                    <button class="border border-blue-600 text-blue-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
+                                        <i class="fas fa-directions mr-1"></i> Get Directions
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Doctor Card 2 -->
+                            <div class="doctor-card bg-white border rounded-lg overflow-hidden shadow-sm">
+                                <div class="md:flex">
+                                    <div class="md:w-1/4 bg-blue-50 p-4 flex flex-col items-center justify-center">
+                                        <div class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center mb-3">
+                                            <i class="fas fa-user-md text-blue-600 text-2xl"></i>
+                                        </div>
+                                        <h4 class="font-bold text-center">Dr. Priya Sharma</h4>
+                                        <p class="text-sm text-blue-600 text-center">Pulmonologist</p>
+                                    </div>
+                                    <div class="md:w-3/4 p-4">
+                                        <div class="flex flex-wrap justify-between mb-3">
+                                            <div class="flex items-center text-sm text-gray-600 mr-4 mb-2">
+                                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                                <span>4.9 (85 reviews)</span>
+                                            </div>
+                                            <div class="flex items-center text-sm text-gray-600 mr-4 mb-2">
+                                                <i class="fas fa-rupee-sign mr-1"></i>
+                                                <span>800 Consultation Fee</span>
+                                            </div>
+                                            <div class="flex items-center text-sm text-gray-600 mb-2">
+                                                <i class="fas fa-clock mr-1"></i>
+                                                <span>15+ years experience</span>
+                                            </div>
+                                        </div>
+                                        <p class="text-sm text-gray-700 mb-4">Specialist in respiratory diseases including severe flu cases, pneumonia, and bronchitis. Associated with City Hospital.</p>
+                                        <div class="flex flex-wrap gap-3">
+                                            <div class="flex items-center text-sm bg-green-50 text-green-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-map-marker-alt mr-1"></i>
+                                                <span>5 km away</span>
+                                            </div>
+                                            <div class="flex items-center text-sm bg-blue-50 text-blue-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-phone-alt mr-1"></i>
+                                                <span>9876543211</span>
+                                            </div>
+                                            <div class="flex items-center text-sm bg-purple-50 text-purple-700 px-3 py-1 rounded-full">
+                                                <i class="fas fa-calendar-alt mr-1"></i>
+                                                <span>Mon-Fri: 10AM-4PM</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="border-t px-4 py-3 bg-gray-50 flex justify-end">
+                                    <button class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 mr-3">
+                                        <i class="fas fa-calendar-check mr-1"></i> Book Appointment
+                                    </button>
+                                    <button class="border border-blue-600 text-blue-600 px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-50">
+                                        <i class="fas fa-directions mr-1"></i> Get Directions
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 bg-gray-100 p-4 rounded-lg">
+                            <h4 class="font-bold text-gray-800 mb-3">When to Seek Emergency Care</h4>
+                            <ul class="space-y-2 text-sm text-gray-700">
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-2"></i>
+                                    <span>Difficulty breathing or shortness of breath</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-2"></i>
+                                    <span>Persistent pain or pressure in the chest</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-2"></i>
+                                    <span>Confusion or inability to arouse</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-2"></i>
+                                    <span>Bluish lips or face</span>
+                                </li>
+                            </ul>
+                            <button class="mt-3 bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-red-700">
+                                <i class="fas fa-ambulance mr-1"></i> Call Emergency (108)
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">HealthAI</h3>
+                    <p class="text-gray-400 text-sm">Your intelligent health companion providing accurate diagnosis and personalized treatment plans.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Home</a></li>
+                        <li><a href="#" class="hover:text-white">About Us</a></li>
+                        <li><a href="#" class="hover:text-white">Find Doctors</a></li>
+                        <li><a href="#" class="hover:text-white">Health Library</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Services</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Symptom Checker</a></li>
+                        <li><a href="#" class="hover:text-white">Ayurvedic Solutions</a></li>
+                        <li><a href="#" class="hover:text-white">Yoga & Wellness</a></li>
+                        <li><a href="#" class="hover:text-white">Doctor Booking</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Contact Us</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt mr-2"></i>
+                            <span>+91 9876543210</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2"></i>
+                            <span>support@healthai.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            <span>Bangalore, India</span>
+                        </li>
+                    </ul>
+                    <div class="mt-4 flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-6 text-center text-gray-400 text-sm">
+                <p>&copy; 2023 HealthAI. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Sample symptoms data
+        const symptoms = [
+            "Fever", "Headache", "Cough", "Fatigue", "Nausea", 
+            "Dizziness", "Joint Pain", "Shortness of Breath",
+            "Sore Throat", "Runny Nose", "Chest Pain", "Diarrhea",
+            "Vomiting", "Muscle Aches", "Loss of Taste/Smell"
+        ];
+        
+        // Sample diseases data
+        const diseases = {
+            "Influenza (Flu)": {
+                description: "A viral infection that attacks your respiratory system — your nose, throat and lungs. Influenza is commonly called the flu, but it's not the same as stomach 'flu' viruses that cause diarrhea and vomiting.",
+                severity: "Moderate",
+                homeRemedies: [
+                    "Get plenty of rest",
+                    "Stay hydrated with warm fluids",
+                    "Use honey and lemon for sore throat",
+                    "Take steam inhalation",
+                    "Use turmeric milk at bedtime"
+                ],
+                ayurvedic: [
+                    "Take 1 tsp of Chyawanprash twice daily",
+                    "Drink Tulsi tea with ginger and honey",
+                    "Use Yashtimadhu powder with warm water"
+                ],
+                nutrition: {
+                    foodsToEat: ["Warm soups", "Khichdi with ghee", "Fresh fruits", "Herbal teas", "Probiotic foods"],
+                    foodsToAvoid: ["Cold drinks", "Fried foods", "Dairy", "Caffeine", "Sugary foods"]
+                },
+                yoga: [
+                    "Bhujangasana (Cobra Pose)",
+                    "Setu Bandhasana (Bridge Pose)",
+                    "Matsyasana (Fish Pose)",
+                    "Balasana (Child's Pose)"
+                ],
+                doctors: [
+                    {
+                        name: "Dr. Rajesh Verma",
+                        specialty: "General Physician",
+                        rating: "4.8",
+                        fee: "500",
+                        experience: "10+ years",
+                        distance: "2.5 km",
+                        phone: "9876543210",
+                        timings: "Mon-Sat: 9AM-6PM"
+                    },
+                    {
+                        name: "Dr. Priya Sharma",
+                        specialty: "Pulmonologist",
+                        rating: "4.9",
+                        fee: "800",
+                        experience: "15+ years",
+                        distance: "5 km",
+                        phone: "9876543211",
+                        timings: "Mon-Fri: 10AM-4PM"
+                    }
+                ]
+            },
+            "Common Cold": {
+                description: "A viral infection of your nose and throat (upper respiratory tract). It's usually harmless, although it might not feel that way. Many types of viruses can cause a common cold.",
+                severity: "Mild",
+                homeRemedies: [
+                    "Gargle with warm salt water",
+                    "Drink ginger tea",
+                    "Use nasal saline drops",
+                    "Apply eucalyptus oil on chest",
+                    "Take steam with ajwain seeds"
+                ],
+                ayurvedic: [
+                    "Take 1 tsp of Sitopaladi churna with honey",
+                    "Drink ginger-tulsi tea",
+                    "Use Anu taila for nasal application"
+                ],
+                nutrition: {
+                    foodsToEat: ["Garlic soup", "Vegetable stew", "Citrus fruits", "Turmeric milk", "Hot cereals"],
+                    foodsToAvoid: ["Ice cream", "Processed foods", "Alcohol", "Spicy foods", "Dairy products"]
+                },
+                yoga: [
+                    "Anulom Vilom Pranayama",
+                    "Kapalbhati Pranayama",
+                    "Bhramari Pranayama",
+                    "Balasana (Child's Pose)"
+                ],
+                doctors: [
+                    {
+                        name: "Dr. Amit Patel",
+                        specialty: "ENT Specialist",
+                        rating: "4.7",
+                        fee: "600",
+                        experience: "12+ years",
+                        distance: "3 km",
+                        phone: "9876543212",
+                        timings: "Tue-Sat: 10AM-7PM"
+                    }
+                ]
+            }
+        };
+        
+        // DOM Elements
+        const chatContainer = document.getElementById('chat-container');
+        const diagnosisResults = document.getElementById('diagnosis-results');
+        const diseaseName = document.getElementById('disease-name');
+        const diseaseDescription = document.getElementById('disease-description');
+        const severityTag = document.getElementById('severity-tag');
+        const treatmentTabs = document.querySelectorAll('.treatment-tab');
+        const treatmentContents = document.querySelectorAll('.treatment-content');
+        
+        // Add symptom chips to the UI
+        const symptomChips = document.querySelectorAll('.symptom-chip');
+        symptomChips.forEach((chip, index) => {
+            if (index < symptoms.length) {
+                chip.textContent = symptoms[index];
+                chip.addEventListener('click', () => {
+                    addMessage(symptoms[index], 'user');
+                    // Simulate AI response after a delay
+                    setTimeout(() => {
+                        simulateAIResponse(symptoms[index]);
+                    }, 1000);
+                });
+            } else {
+                chip.style.display = 'none';
+            }
+        });
+        
+        // Tab switching functionality
+        treatmentTabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs
+                treatmentTabs.forEach(t => t.classList.remove('text-blue-600', 'border-blue-600'));
+                treatmentTabs.forEach(t => t.classList.add('text-gray-600'));
+                
+                // Add active class to clicked tab
+                tab.classList.add('text-blue-600', 'border-blue-600');
+                tab.classList.remove('text-gray-600');
+                
+                // Hide all content
+                treatmentContents.forEach(content => content.classList.add('hidden'));
+                
+                // Show corresponding content
+                treatmentContents[index].classList.remove('hidden');
+            });
+        });
+        
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('chat-bubble', 'p-4', 'fade-in');
+            
+            if (sender === 'user') {
+                messageDiv.classList.add('user-bubble', 'self-end');
+            } else {
+                messageDiv.classList.add('ai-bubble', 'self-start');
+            }
+            
+            messageDiv.innerHTML = `<p>${text}</p>`;
+            chatContainer.querySelector('.flex').appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Simulate AI response
+        function simulateAIResponse(symptom) {
+            let response = '';
+            
+            if (symptom === 'Fever' || symptom === 'Cough' || symptom === 'Fatigue') {
+                response = "Based on your symptoms (fever, cough, fatigue), you might be experiencing Influenza (Flu). Would you like me to provide more details about this condition and treatment options?";
+                showDiagnosisResults('Influenza (Flu)');
+            } else if (symptom === 'Runny Nose' || symptom === 'Sore Throat') {
+                response = "Your symptoms (runny nose, sore throat) suggest you might have a Common Cold. Would you like me to provide home remedies and treatment options?";
+                showDiagnosisResults('Common Cold');
+            } else {
+                response = "I've noted your symptom. Could you please describe any other symptoms you're experiencing? This will help me provide a more accurate assessment.";
+            }
+            
+            addMessage(response, 'ai');
+        }
+        
+        // Show diagnosis results
+        function showDiagnosisResults(disease) {
+            const diseaseData = diseases[disease];
+            
+            diseaseName.textContent = disease;
+            diseaseDescription.textContent = diseaseData.description;
+            severityTag.textContent = diseaseData.severity;
+            
+            // Set severity tag color
+            if (diseaseData.severity === 'Mild') {
+                severityTag.classList.remove('bg-red-100', 'text-red-800', 'bg-yellow-100', 'text-yellow-800');
+                severityTag.classList.add('bg-green-100', 'text-green-800');
+            } else if (diseaseData.severity === 'Moderate') {
+                severityTag.classList.remove('bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+                severityTag.classList.add('bg-yellow-100', 'text-yellow-800');
+            } else {
+                severityTag.classList.remove('bg-yellow-100', 'text-yellow-800', 'bg-green-100', 'text-green-800');
+                severityTag.classList.add('bg-red-100', 'text-red-800');
+            }
+            
+            diagnosisResults.classList.remove('hidden');
+            
+            // Scroll to results
+            setTimeout(() => {
+                diagnosisResults.scrollIntoView({ behavior: 'smooth' });
+            }, 500);
+        }
+        
+        // Sample doctor booking functionality
+        document.querySelectorAll('.doctor-card button').forEach(button => {
+            if (button.textContent.includes('Book Appointment')) {
+                button.addEventListener('click', () => {
+                    alert('Appointment booking functionality would be implemented here. In a real app, this would connect to a booking API or system.');
+                });
+            }
+        });
+    </script>
+</body>
+</html>
